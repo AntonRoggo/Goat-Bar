@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your account | Goat Bar</title>
+<meta name="robots" content="noindex">
+<!-- The real Goat Bar account page (IM8 layout). Source of truth: portal/account.src.html.
+     ../build.py puts it at /account/ only when PORTAL = True. build_mock.py makes a sample-data preview.
+     Server: portal/functions/portal.mjs (Netlify Function, Stripe). No card fields on this page, ever. -->
+<style>
+:root{--navy:#13294B;--navy-2:#0C1D37;--baby:#CFE9FC;--paper:#FFFFFF;--panel:#F4F7FB;--ink:#13294B;--muted:#4A5A72;--line:rgba(19,41,75,.16);--f:"Helvetica Neue",Helvetica,Arimo,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--f);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{font-family:var(--f);font-weight:700;line-height:1.15;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.wm svg{display:block;width:132px;height:auto}
+.wm svg path{fill:var(--navy)}
+.links{display:flex;gap:16px}
+.links button{background:none;border:0;font:700 12px var(--f);letter-spacing:.06em;text-transform:uppercase;padding:8px 0}
+main{padding:24px 0 64px}
+
+/* IM8 theme: one button colour, 12px corners, 1px borders, grey panels */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--navy);border-radius:12px;background:var(--navy);color:#fff;font:700 14px/1 var(--f);white-space:nowrap}
+.btn:hover{background:var(--navy-2)}
+.btn.ghost{background:var(--paper);color:var(--navy);border-color:var(--line)}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.35;cursor:default}
+.link{background:none;border:0;padding:0;font:700 14px var(--f);color:var(--navy);text-decoration:underline;text-underline-offset:4px}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--paper)}
+.sec{font-size:17px;margin:26px 0 10px}
+.thumb{width:112px;height:56px;border-radius:8px;object-fit:cover;display:block}
+
+/* home */
+.greet{font-size:15px;color:var(--muted);margin:0 0 22px;max-width:560px}
+.greet b{display:block;color:var(--ink);font-size:22px;margin-bottom:4px}
+.subs{max-width:440px}
+.subs h3{font-size:20px;margin:14px 0 2px}
+.meta{font-size:14px;color:var(--muted);margin:0}
+.meta b{color:var(--ink)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.row .link{margin-left:auto;text-decoration:none}
+
+/* subscription page */
+.back{background:none;border:0;padding:0;font-size:13px;color:var(--muted)}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:12px 0 22px}
+.head h1{font-size:30px}
+.head p{margin:4px 0 0;font-size:17px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;position:relative}
+.menu{position:absolute;right:0;top:50px;z-index:5;min-width:200px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(12,29,55,.16);padding:6px}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:11px 12px;font:400 14px var(--f)}
+.menu button:hover{background:var(--panel)}
+.banner{display:flex;align-items:center;gap:16px;background:var(--navy);color:#fff;border-radius:12px;padding:18px 20px}
+.banner div{flex:1}
+.banner b{display:block;font-size:20px;line-height:1.15;text-transform:uppercase}
+.banner span{font-size:14px;opacity:.9}
+.banner .btn{background:#fff;color:var(--navy);border-color:#fff}
+.journey{display:flex;align-items:center;gap:12px;background:var(--baby);border-radius:12px;padding:12px 16px;margin-top:12px;font-size:14px}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:22px;height:8px;border-radius:4px;background:rgba(19,41,75,.2)}
+.dots i.on{background:var(--navy)}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 24px;align-items:start}
+.prod{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center}
+.prod strong{display:block;font-size:15px}
+.tag{display:inline-block;margin-top:4px;padding:3px 8px;border-radius:999px;background:var(--baby);font-size:12px;font-weight:700}
+select,input{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font:16px var(--f);color:var(--ink)}
+.prod select{grid-column:1/-1}
+.sum{display:flex;justify-content:space-between;font-size:14px;padding:5px 0}
+.sum.tot{font-weight:700;font-size:16px;border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+.saved{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px}
+.saved b{font-size:20px;display:block}
+.info{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted)}
+.info strong{display:block;color:var(--ink);font-size:15px}
+
+/* pop-ups */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(12,29,55,.45);display:grid;place-items:center;padding:16px;overflow:auto}
+.pop{width:100%;max-width:460px;background:var(--paper);border-radius:12px;padding:20px;position:relative;box-shadow:0 20px 60px rgba(12,29,55,.3)}
+.pop h2{font-size:19px;padding-right:36px}
+.lead{font-size:14px;color:var(--muted);margin:6px 0 0}
+.x{position:absolute;top:8px;right:8px;width:44px;height:44px;background:none;border:0;font-size:26px;line-height:1;color:var(--navy)}
+.pback{background:none;border:0;padding:0;margin:0 0 8px;font-size:13px;color:var(--muted)}
+.pbox{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:16px 0;font-size:14px}
+.pbox img{grid-row:1/3;width:84px;height:42px;border-radius:6px;object-fit:cover}
+.pbox i{font-style:normal;color:var(--muted);grid-column:2}
+.pbox em{font-style:normal;font-weight:700;grid-row:1/3;grid-column:3}
+.opt{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;font-size:15px;cursor:pointer}
+.opt input{width:18px;min-height:18px;height:18px;accent-color:var(--navy);flex:none;padding:0}
+.opt:has(input:checked){border-color:var(--navy);background:var(--panel)}
+.note{background:var(--baby);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px;font-weight:700}
+.foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.foot .btn{white-space:normal;min-width:0;padding:8px 10px;line-height:1.2;text-align:center}
+.foot.stack{grid-template-columns:1fr}
+.foot.stack .btn{white-space:normal;line-height:1.25;padding:12px 14px;text-align:center}
+.cal{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.cal .nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.cal .nav button{width:44px;height:44px;background:none;border:0;font-size:22px}
+.cal .nav button[disabled]{opacity:.25}
+.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:13px}
+.days span{color:var(--muted);padding:6px 0}
+.days button{aspect-ratio:1;max-height:44px;margin:1px auto;width:100%;max-width:44px;background:none;border:0;border-radius:50%;font-size:14px}
+.days button:hover:not([disabled]){background:var(--panel)}
+.days button[disabled]{color:rgba(19,41,75,.25);cursor:default}
+.days button.on{background:var(--navy);color:#fff;font-weight:700}
+.fl{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.form .full{grid-column:1/-1}
+.login{max-width:420px;margin:48px auto 0}
+.login h1{font-size:34px}
+.login .btn{margin-top:14px}
+
+@media (max-width:760px){
+  .wm svg{width:104px}
+  .links{gap:12px}
+  .links button{font-size:11px}
+  .head h1{font-size:26px}
+  .acts{width:100%}
+  .acts .btn{flex:1 1 calc(50% - 4px);padding:0 10px}
+  .menu{left:0;right:0}
+  .grid{grid-template-columns:1fr}
+  .banner{flex-direction:column;align-items:flex-start}
+  .journey{flex-wrap:wrap}
+  .login{margin-top:26px}
+}
+.err{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#FBE9E9;color:#8A1F1F;font-size:14px}
+.foot.one{grid-template-columns:1fr}
+.links button.on{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.order{max-width:560px;margin-top:12px}
+.order small{display:block;color:var(--muted);font-size:13px}
+.order .line{display:flex;gap:12px;align-items:center;margin-top:12px;font-size:14px}
+.order .line img{width:76px;height:38px;border-radius:6px;object-fit:cover;flex:none}
+.order .end{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.acct{max-width:460px}
+.acct .btn{margin-top:16px}
+.ok{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--baby);font-size:14px}
+@media (max-width:760px){.top .wrap{flex-wrap:wrap;height:auto;padding-top:12px;padding-bottom:6px}.links{width:100%;justify-content:space-between;gap:8px;margin-top:4px}.links button{font-size:11px;letter-spacing:.04em;min-height:36px}}
+.login form .btn{margin-top:14px}
+#cd{letter-spacing:.3em;font-size:20px;text-align:center}
+a.btn{text-decoration:none}
+</style>
+<script>window.GB_CONFIG={PORTAL_API:"/api/portal"}</script></head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="wm" href="/" aria-label="Goat Bar home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -5 1018 154"><path fill="#111111" fill-rule="nonzero" d="M103.52 140.43Q91.60 147.75 74.22 147.75Q45.61 147.75 27.34 127.93Q8.30 108.01 8.30 73.44Q8.30 38.48 27.54 17.38Q46.78 -3.71 78.42 -3.71Q105.86 -3.71 122.51 10.21Q139.16 24.12 141.60 44.92L112.01 44.92Q108.59 30.18 95.31 24.32Q87.89 21.09 78.81 21.09Q61.43 21.09 50.24 34.23Q39.06 47.36 39.06 73.73Q39.06 100.29 51.17 111.33Q63.28 122.36 78.71 122.36Q93.85 122.36 103.52 113.62Q113.18 104.88 115.43 90.72L82.13 90.72L82.13 66.70L142.09 66.70L142.09 143.95L122.17 143.95L119.14 125.98Q110.45 136.23 103.52 140.43ZM227.47 147.95Q196.61 147.95 180.30 131.15Q158.43 110.55 158.43 71.78Q158.43 32.23 180.30 12.40Q196.61 -4.39 227.47 -4.39Q258.33 -4.39 274.64 12.40Q296.42 32.23 296.42 71.78Q296.42 110.55 274.64 131.15Q258.33 147.95 227.47 147.95ZM255.89 109.28Q266.34 96.09 266.34 71.78Q266.34 47.56 255.84 34.33Q245.34 21.09 227.47 21.09Q209.60 21.09 198.96 34.28Q188.31 47.46 188.31 71.78Q188.31 96.09 198.96 109.28Q209.60 122.46 227.47 122.46Q245.34 122.46 255.89 109.28ZM396.64 114.36L343.62 114.36L333.66 143.95L302.21 143.95L353.58 0.00L387.56 0.00L438.54 143.95L405.92 143.95ZM388.25 89.55L370.28 32.91L351.72 89.55ZM554.39 0.00L554.39 25.49L511.32 25.49L511.32 143.95L481.05 143.95L481.05 25.49L437.79 25.49L437.79 0.00ZM679.26 143.95L614.02 143.95L614.02 0.00L683.95 0.00Q710.41 0.39 721.45 15.33Q728.09 24.51 728.09 37.30Q728.09 50.49 721.45 58.50Q717.73 62.99 710.51 66.70Q721.54 70.70 727.16 79.39Q732.77 88.09 732.77 100.49Q732.77 113.28 726.33 123.44Q722.23 130.18 716.07 134.77Q709.14 140.04 699.72 141.99Q690.29 143.95 679.26 143.95ZM678.57 80.57L642.73 80.57L642.73 118.95L678.09 118.95Q687.56 118.95 692.83 116.41Q702.40 111.72 702.40 98.44Q702.40 87.21 693.12 83.01Q687.95 80.66 678.57 80.57ZM693.52 53.12Q699.38 49.61 699.38 40.53Q699.38 30.47 691.56 27.25Q684.82 25.00 674.38 25.00L642.73 25.00L642.73 56.74L678.09 56.74Q687.56 56.74 693.52 53.12ZM835.25 114.36L782.22 114.36L772.26 143.95L740.81 143.95L792.18 0.00L826.16 0.00L877.14 143.95L844.52 143.95ZM826.85 89.55L808.88 32.91L790.32 89.55ZM949.54 87.50L918.48 87.50L918.48 143.95L889.09 143.95L889.09 0.00L959.69 0.00Q974.83 0.29 982.98 3.71Q991.14 7.13 996.80 13.77Q1001.49 19.24 1004.22 25.88Q1006.96 32.52 1006.96 41.02Q1006.96 51.27 1001.78 61.18Q996.61 71.09 984.69 75.20Q994.65 79.20 998.80 86.57Q1002.95 93.95 1002.95 109.08L1002.95 118.75Q1002.95 128.61 1003.73 132.13Q1004.91 137.70 1009.20 140.33L1009.20 143.95L976.10 143.95Q974.73 139.16 974.14 136.23Q972.97 130.18 972.88 123.83L972.68 110.45Q972.48 96.68 967.65 92.09Q962.82 87.50 949.54 87.50ZM967.80 61.33Q976.78 57.23 976.78 45.12Q976.78 32.03 968.09 27.54Q963.21 25.00 953.44 25.00L918.48 25.00L918.48 63.67L952.56 63.67Q962.72 63.67 967.80 61.33Z"/></svg></a>
+  <nav class="links" id="links" hidden><button type="button" data-go="home" data-nav="sub">Subscription</button><button type="button" data-go="orders" data-nav="orders">Orders</button><button type="button" data-go="account" data-nav="account">Account</button><button type="button" id="logout">Logout</button></nav>
+</div></header>
+
+<main><div class="wrap">
+
+  <section id="v-login" class="login" hidden>
+    <h1>Welcome!</h1>
+    <p class="lead">Access your account and manage your orders</p>
+    <form id="f-email">
+      <label class="fl" for="em">Email</label>
+      <input id="em" type="email" placeholder="Your email" autocomplete="email" required>
+      <p class="err" id="e-email" hidden></p>
+      <button class="btn wide" type="submit">Get login code</button>
+    </form>
+    <form id="f-code" hidden>
+      <label class="fl" for="cd">Enter the 6 digit code we emailed you</label>
+      <input id="cd" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required>
+      <p class="err" id="e-code" hidden></p>
+      <button class="btn wide" type="submit">Log in</button>
+      <p class="lead" style="margin-top:14px"><button class="link" type="button" id="again">Use a different email</button></p>
+    </form>
+  </section>
+
+  <section id="v-none" hidden>
+    <p class="greet"><b>Welcome back, <span data-b="first"></span>!</b>You have no subscription yet.</p>
+    <a class="btn" href="/products/goat-bar/">Shop Goat Bar</a>
+  </section>
+
+  <section id="v-home" hidden>
+    <p class="greet"><b>Welcome back, <span data-b="first"></span>!</b>Your subscription details are just a click away. Feel free to edit or update as needed.</p>
+    <h2 class="sec" style="margin-top:0" data-b="listtitle"></h2>
+    <div class="card subs">
+      <img class="thumb" src="/assets/label-front.jpg" alt="Goat Bar chocolate chip hiking bar">
+      <h3 data-b="freq"></h3>
+      <p class="meta"><span data-b="price"></span> · <b data-b="when"></b></p>
+      <div class="row">
+        <button class="btn" type="button" data-pop="ordernow" data-live>Order now</button>
+        <button class="link" type="button" data-go="detail">View details →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-detail" hidden>
+    <button class="back" type="button" data-go="home">‹ Back</button>
+    <div class="head">
+      <div><h1 data-b="freq"></h1><p><span data-b="price"></span> · <span data-b="when"></span></p></div>
+      <div class="acts" id="acts"></div>
+    </div>
+    <div class="banner" id="banner">
+      <div><b>Free US shipping at $99+</b><span>Switch to 48 bars and your box ships free.</span></div>
+      <button class="btn" type="button" id="b48">Switch to 48 bars</button>
+    </div>
+    <div class="journey" id="journey"><b>Order streak:</b> <span data-b="streak"></span><span class="dots" id="dots"></span></div>
+    <div class="grid">
+      <div>
+        <h2 class="sec">Products</h2>
+        <div class="card prod">
+          <img class="thumb" src="/assets/label-front.jpg" alt="">
+          <div><strong>Chocolate chip hiking bars</strong><span class="tag">Subscribe &amp; Save 10%</span></div>
+          <select id="size" aria-label="Box size">
+            <option value="12">12 bars</option><option value="24">24 bars</option><option value="48">48 bars</option>
+          </select>
+        </div>
+        <h2 class="sec">Shipping information</h2>
+        <div class="card info"><div><strong data-b="shipname"></strong><span data-b="addr"></span></div><button class="link" type="button" data-pop="address">Edit</button></div>
+      </div>
+      <div>
+        <h2 class="sec">Summary</h2>
+        <div class="card">
+          <div class="sum"><span>Subtotal</span><span data-b="price"></span></div>
+          <div class="sum"><span>Shipping</span><span data-b="ship"></span></div>
+          <div class="sum tot"><span>Total</span><span data-b="total"></span></div>
+        </div>
+        <div id="savedwrap">
+          <h2 class="sec">Your savings</h2>
+          <div class="saved"><b data-b="saved"></b>saved by subscribing</div>
+        </div>
+        <div id="cardwrap">
+          <h2 class="sec">Billing</h2>
+          <div class="card info"><div><strong data-b="name"></strong><span data-b="card"></span> <span data-b="cardexp"></span></div><button class="link" type="button" id="cardedit">Edit</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="v-orders" hidden>
+    <h2 class="sec" style="margin-top:0">My orders</h2>
+    <div id="orders"><p class="lead">Loading your orders...</p></div>
+  </section>
+
+  <section id="v-account" hidden>
+    <h2 class="sec" style="margin-top:0">Account</h2>
+    <form class="card acct" id="f-acct">
+      <div class="form">
+        <div><label class="fl" for="a-fn">First name</label><input id="a-fn" autocomplete="given-name"></div>
+        <div><label class="fl" for="a-ln">Last name</label><input id="a-ln" autocomplete="family-name"></div>
+        <div class="full"><label class="fl" for="a-em">Email</label><input id="a-em" disabled></div>
+        <div class="full"><label class="fl" for="a-ph">Phone</label><input id="a-ph" type="tel" autocomplete="tel"></div>
+      </div>
+      <p class="err" id="e-acct" hidden></p><p class="ok" id="ok-acct" hidden>Saved.</p>
+      <button class="btn" type="submit">Save</button>
+    </form>
+  </section>
+
+</div></main>
+
+<div id="scrim" class="scrim" hidden></div>
+
+<script>
+// Goat Bar account page. Talks to /api/portal (Netlify Function, Stripe).
+// With no GB_CONFIG.PORTAL_API it runs on sample data, for previews only.
+var API = (window.GB_CONFIG && window.GB_CONFIG.PORTAL_API) || '';
+var MAXDAYS = 180, DAY = 86400, LABEL = '/assets/label-front.jpg';
+var A = null, SESSION = null, CHALLENGE = null;
+var $ = function (q, el) { return (el || document).querySelector(q); };
+var $$ = function (q, el) { return [].slice.call((el || document).querySelectorAll(q)); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); };
+var money = function (cents) { return '$' + (cents / 100).toFixed(2); };
+var short = function (ts) { return new Date(ts * 1000).toLocaleDateString('en-US', {month: 'short', day: 'numeric'}); };
+var nowTs = function () { return Math.floor(Date.now() / 1000); };
+var midnight = function () { var t = new Date(); t.setHours(0, 0, 0, 0); return t; };
+var store = { get: function () { try { return sessionStorage.getItem('gb_portal'); } catch (e) { return null; } },
+              set: function (v) { try { v ? sessionStorage.setItem('gb_portal', v) : sessionStorage.removeItem('gb_portal'); } catch (e) {} } };
+
+// ---------- talking to the server ----------
+async function api(action, payload) {
+  var body = Object.assign({action: action, session: SESSION}, payload || {});
+  if (!API) return sample(body);
+  var r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  var j = await r.json().catch(function () { return {}; });
+  if (r.status === 401 && action.indexOf('login') !== 0) logout();
+  if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
+  return j;
+}
+// Sample data, used only when no API is set. Not real customers. Prices are the Lineage placeholders.
+var F = { customer: {first: 'Alex', last: 'Sample', email: 'alex@example.com', phone: '', shipName: 'Alex Sample', address: {line1: '123 Sample Street', line2: '', city: 'Boulder', state: 'Colorado', zip: '80302'}, card: {brand: 'visa', last4: '4242', exp: '05/29'}},
+          sub: {id: 'sub_sample', status: 'active', freq: 30, size: 24, next: nowTs() + 15 * DAY, pausedUntil: 0, orders: 3} };
+var SUBP = {12: 4410, 24: 8460, 48: 16560}, ONCE = {12: 4900, 24: 9400, 48: 18400};
+async function sample(b) {
+  var s = F.sub;
+  if (b.action === 'login-start') return {ok: true, challenge: 'sample'};
+  if (b.action === 'login-verify') { if (!/^\d{6}$/.test(b.code)) throw new Error('That code did not work. Check it or ask for a new one.'); return {ok: true, session: 'sample'}; }
+  if (b.action === 'order-now') { s.next = nowTs() + s.freq * DAY; s.orders += 1; s.pausedUntil = 0; }
+  if (b.action === 'set-date') { s.next = b.date; s.pausedUntil = 0; }
+  if (b.action === 'pause') { s.pausedUntil = nowTs() + b.weeks * 7 * DAY; s.next = Math.max(s.next, s.pausedUntil); s.status = 'paused'; }
+  if (b.action === 'unpause') { s.pausedUntil = 0; s.status = 'active'; }
+  if (b.action === 'set-size') s.size = b.size;
+  if (b.action === 'cancel') s.status = 'cancelled';
+  if (b.action === 'reactivate') { s.status = 'active'; s.next = b.date; }
+  if (b.action === 'set-account') { F.customer.first = b.first; F.customer.last = b.last; F.customer.phone = b.phone; }
+  if (b.action === 'card-start') return {ok: true, url: location.pathname + '?card=cs_sample'};
+  if (b.action === 'card-finish') F.customer.card = {brand: 'mastercard', last4: '4444', exp: '08/30'};
+  var extra = b.action === 'orders' ? {orders: [1, 2, 3].slice(0, Math.min(3, s.orders)).map(function (n, i) { return {number: 'GB-100' + (s.orders - i), date: nowTs() - (15 + 30 * i) * DAY, total: SUBP[s.size], items: [s.size + ' bars every ' + s.freq + ' days'], receipt: ''}; })} : {};
+  if (b.action === 'set-address') { var a = b.address; F.customer.shipName = (a.first + ' ' + a.last).trim(); F.customer.address = {line1: a.line1, line2: a.line2, city: a.city, state: a.state, zip: a.zip}; }
+  s.price = SUBP[s.size]; s.ship = s.price >= 9900 ? 0 : 695; s.total = s.price + s.ship; s.saved = (ONCE[s.size] - s.price) * s.orders;
+  return JSON.parse(JSON.stringify(Object.assign({ok: true, customer: F.customer, sub: s}, extra)));
+}
+
+// ---------- drawing ----------
+function whenText() {
+  var s = A.sub;
+  if (s.status === 'cancelled') return 'Cancelled';
+  if (s.status === 'paused') return 'Paused until ' + short(s.pausedUntil);
+  return 'Next on ' + short(s.next);
+}
+function render() {
+  var c = A.customer, s = A.sub, a = c.address;
+  var b = { first: esc(c.first || 'there'), name: esc((c.first + ' ' + c.last).trim()), shipname: esc(c.shipName || (c.first + ' ' + c.last).trim()),
+    addr: esc(a.line1) + (a.line2 ? ', ' + esc(a.line2) : '') + '<br>' + esc(a.city) + ', ' + esc(a.state) + ' ' + esc(a.zip) + '<br>United States',
+    card: c.card ? esc(c.card.brand.charAt(0).toUpperCase() + c.card.brand.slice(1)) + ' ···· ' + esc(c.card.last4) : '', cardexp: c.card ? esc(c.card.exp) : '' };
+  if (s) Object.assign(b, { freq: 'Every ' + s.freq + ' days', price: money(s.price), when: whenText(),
+    ship: s.ship ? money(s.ship) : 'Free', total: money(s.total), saved: money(s.saved),
+    streak: s.orders + (s.orders === 1 ? ' order' : ' orders in a row'),
+    listtitle: s.status === 'cancelled' ? 'Cancelled subscriptions' : 'Active subscriptions' });
+  $$('[data-b]').forEach(function (el) { if (b[el.dataset.b] !== undefined) el.innerHTML = b[el.dataset.b]; });
+  $('#cardwrap').hidden = !c.card;
+  if (!s) return;
+  var off = s.status === 'cancelled';
+  $('#size').value = s.size; $('#size').disabled = off;
+  $('#banner').hidden = off || s.size >= 48;
+  $('#journey').hidden = s.orders < 1;
+  $('#savedwrap').hidden = !s.saved;
+  var dots = ''; for (var i = 0; i < 6; i++) dots += '<i' + (i < s.orders ? ' class="on"' : '') + '></i>';
+  $('#dots').innerHTML = dots;
+  $$('[data-live]').forEach(function (el) { el.hidden = s.status !== 'active'; });
+  var acts = $('#acts');
+  if (off) acts.innerHTML = '<button class="btn" type="button" data-pop="reactivate">Reactivate</button>';
+  else if (s.status === 'paused') acts.innerHTML = '<button class="btn" type="button" id="unpause">Unpause</button><button class="btn ghost" type="button" id="more">⋮ More</button>';
+  else acts.innerHTML = '<button class="btn" type="button" data-pop="ordernow">Order now</button><button class="btn" type="button" data-pop="date">Next order date</button><button class="btn ghost" type="button" id="more">⋮ More</button>';
+}
+function go(v) {
+  if ((v === 'home' || v === 'detail') && A && !A.sub) v = 'none';
+  ['login', 'none', 'home', 'detail', 'orders', 'account'].forEach(function (n) { $('#v-' + n).hidden = n !== v; });
+  $('#links').hidden = v === 'login';
+  var tab = v === 'orders' ? 'orders' : v === 'account' ? 'account' : 'sub';
+  $$('[data-nav]').forEach(function (el) { el.classList.toggle('on', el.dataset.nav === tab); });
+  if (v === 'orders') loadOrders();
+  if (v === 'account' && A) { var c = A.customer; $('#a-fn').value = c.first; $('#a-ln').value = c.last; $('#a-em').value = c.email; $('#a-ph').value = c.phone || ''; fail('#e-acct', ''); $('#ok-acct').hidden = true; }
+  window.scrollTo(0, 0);
+}
+function logout() { SESSION = null; A = null; store.set(null); closePop(); $('#f-code').hidden = true; $('#f-email').hidden = false; go('login'); }
+
+// ---------- pop-ups ----------
+function pbox() { var s = A.sub; return '<div class="pbox"><img src="' + LABEL + '" alt=""><b>Every ' + s.freq + ' days</b><em>' + money(s.price) + '</em><i>' + whenText() + '</i></div>'; }
+function closePop() { $('#scrim').hidden = true; $('#scrim').innerHTML = ''; }
+function show(html) {
+  var s = $('#scrim');
+  s.innerHTML = '<div class="pop" role="dialog" aria-modal="true"><button class="x" type="button" aria-label="Close" data-close>×</button>' + html + '<p class="err" id="e-pop" hidden></p></div>';
+  s.hidden = false;
+}
+function foot(ok, no) { return '<div class="foot"><button class="btn ghost" type="button" data-close>' + (no || 'Cancel') + '</button><button class="btn" type="button" id="ok">' + ok + '</button></div>'; }
+function radios(name, list, on) { return list.map(function (t, i) { return '<label class="opt"><input type="radio" name="' + name + '" value="' + i + '"' + (i === on ? ' checked' : '') + '>' + t + '</label>'; }).join(''); }
+// Send one change to the server, then redraw. Errors show inside the open pop-up.
+var BUSY = false;   // one change at a time, so two quick taps can never race each other
+async function run(action, payload, btn) {
+  if (BUSY) return;
+  BUSY = true; $('#size').disabled = true;
+  var label = btn && btn.textContent;
+  if (btn) { btn.disabled = true; btn.textContent = 'Working...'; }
+  try {
+    var out = await api(action, Object.assign({id: A.sub && A.sub.id}, payload || {}));
+    A = {customer: out.customer, sub: out.sub};
+    closePop(); render(); go($('#v-detail').hidden ? 'home' : 'detail');
+  } catch (e) {
+    var box = $('#e-pop');
+    if (box) { box.textContent = e.message; box.hidden = false; } else if (SESSION) alertBar(e.message);
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+  }
+  BUSY = false;
+  if (A && A.sub) { $('#size').disabled = A.sub.status === 'cancelled'; $('#size').value = A.sub.size; }
+}
+function alertBar(msg) { show('<h2>That did not work</h2><p class="lead">' + esc(msg) + '</p><div class="foot one"><button class="btn" type="button" data-close>OK</button></div>'); }
+var picked = null, view = null;
+function drawCal() {
+  var y = view.getFullYear(), m = view.getMonth(), t0 = midnight(), last = new Date(t0.getTime() + MAXDAYS * DAY * 1000);
+  var first = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate();
+  var h = '<div class="nav"><button type="button" id="cp" aria-label="Previous month"' + (new Date(y, m, 1) <= t0 ? ' disabled' : '') + '>‹</button><b>' +
+    view.toLocaleDateString('en-US', {month: 'long', year: 'numeric'}) + '</b><button type="button" id="cn" aria-label="Next month"' + (new Date(y, m + 1, 1) > last ? ' disabled' : '') + '>›</button></div><div class="days">';
+  ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].forEach(function (d) { h += '<span>' + d + '</span>'; });
+  for (var i = 0; i < first; i++) h += '<span></span>';
+  for (var d = 1; d <= n; d++) {
+    var dt = new Date(y, m, d), on = picked && dt.getTime() === picked.getTime();
+    h += '<button type="button" data-d="' + d + '"' + (dt <= t0 || dt > last ? ' disabled' : '') + (on ? ' class="on"' : '') + '>' + d + '</button>';
+  }
+  $('#cal').innerHTML = h + '</div>';
+  $('#cp').onclick = function () { view = new Date(y, m - 1, 1); drawCal(); };
+  $('#cn').onclick = function () { view = new Date(y, m + 1, 1); drawCal(); };
+  $$('#cal [data-d]').forEach(function (b) { b.onclick = function () { picked = new Date(y, m, +b.dataset.d); drawCal(); $('#ok').disabled = false; }; });
+}
+function startCal(ts) {
+  var d = new Date(ts * 1000); d.setHours(0, 0, 0, 0);
+  var t0 = midnight(); if (d <= t0) d = new Date(t0.getTime() + DAY * 1000);
+  picked = d; view = new Date(d.getFullYear(), d.getMonth(), 1); drawCal();
+}
+var pickedTs = function () { return Math.floor(picked.getTime() / 1000) + 12 * 3600; };   // noon, so the day never slips
+var CAL = '<div class="cal" id="cal"></div>';
+
+var POP = {
+  ordernow: function () {
+    show('<h2>Order now</h2><p class="lead">We will charge your card and send your next order today. Your next order date will then be set from today.</p>' + pbox() + foot('Confirm'));
+    $('#ok').onclick = function () { run('order-now', {}, this); };
+  },
+  date: function () {
+    show('<h2>Set your next order date</h2>' + pbox() + CAL + '<p class="lead">You can move your order up to ' + MAXDAYS + ' days out.</p>' + foot('Confirm'));
+    startCal(A.sub.next);
+    $('#ok').onclick = function () { run('set-date', {date: pickedTs()}, this); };
+  },
+  pause: function () {
+    var w = [1, 2, 4];
+    show('<h2>Temporarily pause subscription</h2><p class="lead">This will temporarily pause your subscription. You can unpause anytime.</p>' + pbox() +
+      radios('pz', ['Pause for 1 week', 'Pause for 2 weeks', 'Pause for 4 weeks'], 1) + foot('Confirm'));
+    $('#ok').onclick = function () { run('pause', {weeks: w[+$('[name=pz]:checked').value]}, this); };
+  },
+  cancel: function () {
+    var why = ['I have too much product', "It's too expensive", 'Product issues', 'Other'];
+    show('<button class="pback" type="button" data-close>← Back</button><h2>Why do you want to cancel?</h2><p class="lead">Please select a reason to continue</p>' + pbox() +
+      radios('why', why, null) + (A.sub.saved ? '<div class="note">You\'ve saved ' + money(A.sub.saved) + ' by subscribing!</div>' : '') +
+      '<div class="foot"><button class="btn" type="button" data-close>Keep my subscription</button><button class="btn ghost" type="button" id="ok" disabled>Continue to cancel</button></div>');
+    $$('[name=why]').forEach(function (r) { r.onchange = function () { $('#ok').disabled = false; }; });
+    $('#ok').onclick = function () { POP.cancel2(why[+$('[name=why]:checked').value]); };
+  },
+  cancel2: function (reason) {
+    show('<button class="pback" type="button" id="bk">← Back</button><h2>Are you sure you want to cancel your subscription?</h2>' + pbox() +
+      '<div class="foot stack"><button class="btn" type="button" data-close>Keep my subscription</button><button class="btn ghost" type="button" id="ok">Cancel &amp; Lose My 10% Savings</button></div>');
+    $('#bk').onclick = POP.cancel;
+    $('#ok').onclick = function () { run('cancel', {reason: reason}, this); };
+  },
+  reactivate: function () {
+    show('<h2>Reactivate</h2><p class="lead">Pick the date for your next order.</p>' + CAL + foot('Reactivate'));
+    startCal(nowTs() + DAY);
+    $('#ok').onclick = function () { run('reactivate', {date: pickedTs()}, this); };
+  },
+  address: function () {
+    var c = A.customer, a = c.address, sn = String(c.shipName || (c.first + ' ' + c.last)).trim().split(' ');
+    var f = function (id, lab, val, cls, ac) { return '<div class="' + (cls || '') + '"><label class="fl" for="' + id + '">' + lab + '</label><input id="' + id + '" value="' + esc(val) + '" autocomplete="' + ac + '"></div>'; };
+    show('<h2>Edit your address</h2><div class="form">' +
+      f('fn', 'First name', sn[0] || '', '', 'given-name') + f('ln', 'Last name', sn.slice(1).join(' '), '', 'family-name') +
+      f('st', 'Street address', a.line1, 'full', 'address-line1') + f('ap', 'Apt, suite (optional)', a.line2, 'full', 'address-line2') +
+      f('ci', 'City', a.city, '', 'address-level2') + f('sa', 'State', a.state, '', 'address-level1') + f('zp', 'ZIP code', a.zip, 'full', 'postal-code') +
+      '</div>' + foot('Save', 'Back'));
+    $('#ok').onclick = function () { run('set-address', {address: {first: $('#fn').value, last: $('#ln').value, line1: $('#st').value, line2: $('#ap').value, city: $('#ci').value, state: $('#sa').value, zip: $('#zp').value}}, this); };
+  }
+};
+
+// ---------- orders, account details, card change ----------
+async function loadOrders() {
+  var box = $('#orders');
+  try {
+    var out = await api('orders');
+    box.innerHTML = out.orders.length ? out.orders.map(function (o) {
+      return '<div class="card order"><small>Order: ' + esc(o.number) + '</small><strong>Placed on ' + new Date(o.date * 1000).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) + '</strong>' +
+        o.items.map(function (t) { return '<div class="line"><img src="' + LABEL + '" alt=""><span>' + esc(t) + '</span></div>'; }).join('') +
+        '<div class="end"><b>' + money(o.total) + '</b>' + (/^https:\/\//.test(o.receipt) ? '<a class="link" href="' + esc(o.receipt) + '" target="_blank" rel="noopener">View receipt</a>' : '') + '</div></div>';
+    }).join('') : '<p class="lead">No orders yet.</p>';
+  } catch (e) { box.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; }
+}
+$('#f-acct').addEventListener('submit', async function (e) {
+  e.preventDefault(); fail('#e-acct', ''); $('#ok-acct').hidden = true;
+  var btn = $('button', this); btn.disabled = true;
+  try {
+    var out = await api('set-account', {first: $('#a-fn').value, last: $('#a-ln').value, phone: $('#a-ph').value});
+    A = {customer: out.customer, sub: out.sub}; render(); $('#ok-acct').hidden = false;
+  } catch (err) { fail('#e-acct', err.message); }
+  btn.disabled = false;
+});
+// The card is changed on a page Stripe hosts. We come back with ?card=... and finish there.
+async function cardStart(btn) {
+  btn.disabled = true; btn.textContent = 'Opening...';
+  try { var out = await api('card-start'); location.href = out.url; }
+  catch (e) { btn.disabled = false; btn.textContent = 'Edit'; alertBar(e.message); }
+}
+async function cardFinish(id) {
+  history.replaceState(null, '', location.pathname);
+  try { var out = await api('card-finish', {checkout: id}); A = {customer: out.customer, sub: out.sub}; render(); go('detail');
+    show('<h2>Card updated</h2><p class="lead">Your new card is saved. We will use it for your next order.</p><div class="foot one"><button class="btn" type="button" data-close>OK</button></div>'); }
+  catch (e) { alertBar(e.message); }
+}
+
+// ---------- login ----------
+function fail(id, msg) { var el = $(id); el.textContent = msg; el.hidden = !msg; }
+$('#f-email').addEventListener('submit', async function (e) {
+  e.preventDefault(); fail('#e-email', '');
+  var btn = $('button', this); btn.disabled = true;
+  try {
+    var out = await api('login-start', {email: $('#em').value});
+    CHALLENGE = out.challenge; this.hidden = true; $('#f-code').hidden = false; $('#cd').value = out.dev_code || ''; $('#cd').focus();
+  } catch (err) { fail('#e-email', err.message); }
+  btn.disabled = false;
+});
+$('#f-code').addEventListener('submit', async function (e) {
+  e.preventDefault(); fail('#e-code', '');
+  var btn = $('button', this); btn.disabled = true;
+  try {
+    var out = await api('login-verify', {challenge: CHALLENGE, code: $('#cd').value.trim()});
+    SESSION = out.session; store.set(SESSION); await boot();
+  } catch (err) { fail('#e-code', err.message); }
+  btn.disabled = false;
+});
+$('#again').onclick = function () { $('#f-code').hidden = true; $('#f-email').hidden = false; fail('#e-code', ''); };
+async function boot() {
+  var out = await api('get'); A = {customer: out.customer, sub: out.sub}; render(); go('home');
+  var card = new URLSearchParams(location.search).get('card');
+  if (card) await cardFinish(card);
+}
+
+// ---------- wiring ----------
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('button');
+  var menu = $('.menu');
+  if (menu && (!t || t.id !== 'more')) menu.remove();
+  if (e.target.id === 'scrim') return closePop();
+  if (!t || t.disabled) return;
+  if (t.hasAttribute('data-close')) return closePop();
+  if (t.id === 'logout') return logout();
+  if (t.id === 'b48') return run('set-size', {size: 48}, t);
+  if (t.id === 'unpause') return run('unpause', {}, t);
+  if (t.id === 'cardedit') return cardStart(t);
+  if (t.dataset.go) { closePop(); return go(t.dataset.go); }
+  if (t.dataset.pop) return POP[t.dataset.pop]();
+  if (t.id === 'more') {
+    if (menu) return menu.remove();
+    var m = document.createElement('div'); m.className = 'menu';
+    m.innerHTML = (A.sub.status === 'paused' ? '' : '<button type="button" data-pop="pause">Pause</button>') + '<button type="button" data-pop="cancel">Cancel</button>';
+    $('#acts').appendChild(m);
+  }
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); });
+$('#size').addEventListener('change', function () { run('set-size', {size: +this.value}); });
+
+SESSION = store.get();
+if (SESSION) boot().catch(logout); else go('login');
+</script>
+</body>
+</html>
