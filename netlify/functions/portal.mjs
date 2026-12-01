@@ -20,7 +20,7 @@ const SHIP = 695;
 const CODE_TTL = 600;            // login code lasts 10 minutes
 const SESSION_TTL = 2 * 3600;
 
-const env = (k) => process.env[k] || '';
+const env = (k) => (globalThis.Netlify && globalThis.Netlify.env && globalThis.Netlify.env.get(k)) || process.env[k] || '';
 const now = () => Math.floor(Date.now() / 1000);
 const b64 = (s) => Buffer.from(s).toString('base64url');
 const unb64 = (s) => Buffer.from(s, 'base64url').toString();
@@ -279,7 +279,9 @@ const ACTIONS = {
 
 export async function route(body, origin = '') {
   const key = env('STRIPE_SECRET_KEY');
-  need(key && env('PORTAL_SECRET').length >= 24, 'The portal is not set up yet.', 503);
+  need(key, 'The portal is not set up yet: STRIPE_SECRET_KEY is missing.', 503);
+  need(env('PORTAL_SECRET'), 'The portal is not set up yet: PORTAL_SECRET is missing.', 503);
+  need(env('PORTAL_SECRET').length >= 24, 'The portal is not set up yet: PORTAL_SECRET is shorter than 24 characters.', 503);
   need(key.startsWith('sk_test_') || env('PORTAL_ALLOW_LIVE') === '1', 'The portal is in test mode only.', 503);
   const action = String(body.action || '');
   if (action === 'login-start') return loginStart(body);
