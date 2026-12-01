@@ -279,7 +279,8 @@ const ACTIONS = {
 
 export async function route(body, origin = '') {
   const key = env('STRIPE_SECRET_KEY');
-  need(key, 'The portal is not set up yet: STRIPE_SECRET_KEY is missing.', 503);
+  const seen = Object.keys(process.env).filter((k) => /stripe|portal|klaviyo/i.test(k)).sort().join(', ') || 'none';
+  need(key, 'The portal is not set up yet: STRIPE_SECRET_KEY is missing. Related variable names the server can see: ' + seen + '.', 503);
   need(env('PORTAL_SECRET'), 'The portal is not set up yet: PORTAL_SECRET is missing.', 503);
   need(env('PORTAL_SECRET').length >= 24, 'The portal is not set up yet: PORTAL_SECRET is shorter than 24 characters.', 503);
   need(key.startsWith('sk_test_') || env('PORTAL_ALLOW_LIVE') === '1', 'The portal is in test mode only.', 503);
