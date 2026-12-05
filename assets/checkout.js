@@ -17,7 +17,7 @@
   const label = i => `${i.size} Bars · ${i.plan === "sub" ? "Subscribe & save, every " + i.every : "One-time purchase"}`;
   function renderSummary(step) {
     if (!cart.length) {
-      $("#coItems").innerHTML = `<p class="co-empty">Your cart is empty. <a href="/products/goat-bar/">Shop Goat Bar</a></p>`;
+      $("#coItems").innerHTML = `<p class="co-empty">Your cart is empty. <a href="${window.GB_BAR === "v2" ? "/products/salted-caramel/" : "/products/goat-bar/"}">Shop Goat Bar</a></p>`;
       $("#coLines").hidden = true; $("#coTotM").textContent = money(0); return;
     }
     $("#coItems").innerHTML = cart.map(i => `

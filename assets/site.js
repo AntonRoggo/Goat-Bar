@@ -18,6 +18,20 @@
   if (qs.get("fbclid")) attr.fbc = `fb.1.${Date.now()}.${qs.get("fbclid")}`;
   store.set("gb_attr", attr);
 
+  // ---------- bar split test: keep a visitor on the bar they came in on (Anton, 2026-12-05) ----------
+  // Bar 2 pages set window.GB_PRODUCT; "/" and "/products/goat-bar/" are bar 1. Shared pages (checkout, story,
+  // privacy, terms) follow the last bar page the visitor saw, so their home and shop links go to that bar.
+  if (window.GB_PRODUCT) store.set("gb_bar", "v2");
+  else if (location.pathname === "/" || location.pathname.startsWith("/products/goat-bar")) store.set("gb_bar", "v1");
+  window.GB_BAR = store.get("gb_bar", "v1");
+  if (window.GB_BAR === "v2") {
+    document.querySelectorAll("a[href]").forEach(a => {
+      const h = a.getAttribute("href");
+      if (h === "/") a.setAttribute("href", "/caramel/");
+      else if (h.startsWith("/products/goat-bar/")) a.setAttribute("href", h.replace("/products/goat-bar/", "/products/salted-caramel/"));
+    });
+  }
+
   // ---------- pixels ----------
   if (C.META_PIXEL_ID) {
     !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
