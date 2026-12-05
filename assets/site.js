@@ -34,6 +34,8 @@
     const src = attr.fbclid || /^(fb|facebook|ig|instagram|meta)/i.test(attr.utm_source || "") ? "meta_ad" : (attr.utm_source || (attr.referrer === "direct" ? "direct" : "referral"));
     clarity("set", "traffic", src);
     ["utm_source", "utm_campaign", "utm_content", "first_landing"].forEach(k => { if (attr[k]) clarity("set", k, String(attr[k])); });
+    // formula split test: tag recordings by the bar the visitor lands on
+    clarity("set", "formula", window.GB_PRODUCT ? window.GB_PRODUCT.formula : (/^\/(caramel|products\/salted-caramel)/.test(attr.first_landing || "") ? "v2" : "v1"));
   }
   const eid = () => "gb_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   function track(event, data = {}) {
@@ -56,10 +58,13 @@
   function renderCount() { document.querySelectorAll("[data-cart-count]").forEach(el => { const n = totals().items; el.textContent = n; el.hidden = n === 0; }); }
 
   window.gbAddToCart = function ({ size, plan, every }) {
-    const found = cart.find(i => i.size === size && i.plan === plan);
-    if (found) found.qty += 1; else cart.push({ id: "goat-bar-ccc-" + size, name: "Goat Bar (Chocolate Chip Cookie)", size, plan, every: every || "30 days", qty: 1 });
+    // which bar: the page says (bar 2 pages set window.GB_PRODUCT), bar 1 by default
+    const P = window.GB_PRODUCT || { sku: "goat-bar-ccc", name: "Goat Bar (Chocolate Chip Cookie)" };
+    const id = P.sku + "-" + size;
+    const found = cart.find(i => i.id === id && i.plan === plan);
+    if (found) found.qty += 1; else cart.push({ id, name: P.name, size, plan, every: every || "30 days", qty: 1 });
     save();
-    const it = cart.find(i => i.size === size && i.plan === plan);
+    const it = cart.find(i => i.id === id && i.plan === plan);
     track("AddToCart", { value: +unit(it).toFixed(2), currency: C.CURRENCY, content_ids: [it.id], content_type: "product", content_name: it.name, num_items: 1 });
     openDrawer();
   };

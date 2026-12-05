@@ -121,7 +121,7 @@
     const o = shipOpt(), total = t.value + shipPrice(o);
     const profile = { first_name: val("first"), last_name: val("last"), location: { address1: val("address1"), address2: val("address2"), city: val("city"), region: val("state"), zip: val("zip"), country: "United States" } };
     if (phoneE164(val("phone"))) profile.phone_number = phoneE164(val("phone"));
-    const props = { gb_step: consent ? "notify_me" : "continue_to_payment", gb_shipping_method: o.name, gb_shipping_price: shipPrice(o), gb_checkout_total: +total.toFixed(2), gb_discount_code: discount, gb_phone: val("phone") };
+    const props = { gb_products: [...new Set(cart.map(i => i.name))].join(", "), gb_step: consent ? "notify_me" : "continue_to_payment", gb_shipping_method: o.name, gb_shipping_price: shipPrice(o), gb_checkout_total: +total.toFixed(2), gb_discount_code: discount, gb_phone: val("phone") };
     return window.gbSubscribe(email || val("email"), "checkout", consent, { profile, props });
   }
   function soldOut(state, email) {
